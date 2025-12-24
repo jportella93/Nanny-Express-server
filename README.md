@@ -1,58 +1,49 @@
 # Nanny-Express-server
 
-Nanny Express is a platform to find and share contact details of nannies. Users connect trough facebook, and can see the contact details of nannies posted by their friends. Nanny Express is open and free to use.
+Koa + MongoDB API for the Nanny Express demo app.
 
-# Running the Backend
+## Quick start (local)
 
-## Prerequisite
-- [npm] (https://www.npmjs.com/)  
-- [MongoDB] (https://www.mongodb.com/)
-- [Node] (https://nodejs.org/en/)
+### Prerequisites
+- Node (see `package.json` `engines.node`)
+- A MongoDB instance (local or remote)
 
-## Steps
-  1. [Clone the repo](#1-clone-the-repo)
-  2. [Set up MongoDB](#2-set-up-mysql)
-  3. [Create the env file](#3-create-the-env-file)
-  4. [Run the server](#4-run-the-server)
-  5. [You are ready to set up the front end!](#5-you-are-ready-to-set-up-the-front-end)
-  
-## 1. Clone the Repo
+### Setup
+1. Install dependencies:
 
-Clone the `Nanny-Express-server code` locally. In a terminal, run:
+   `npm install`
 
-  `git clone https://github.com/edgarcheverier/Nanny-Express-server.git`
+2. Create a `.env` file from `.env.example` and set:
+   - `MONGODB_URI` (local MongoDB or MongoDB Atlas)
+   - `PORT` (optional; defaults to `8080`)
 
-navigate to the server folder and run:
+3. Run the server:
+   - Production: `npm start`
+   - Dev (auto-reload): `npm run dev`
 
-  `npm install`
+### Useful endpoints
+- `GET /health` → `{ ok: true }`
 
-  
-## 2. Set up MongoDB
+## Deploy (Render + MongoDB Atlas)
 
-In the terminal, run:
+This repository is **server-side** code and is suitable for deployment on **Render**.
 
-`sudo apt-get mongodb`
+### MongoDB Atlas
+1. Create a free Atlas cluster.
+2. Create a database user and allow your Render IP access (or `0.0.0.0/0` for a demo).
+3. Copy your connection string and set it as `MONGODB_URI` in Render.
 
-in the terminal, start the MongoDb, run:
+### Render service settings
+- **Build command**: `npm install`
+- **Start command**: `npm start`
+- **Environment variables**:
+  - `NODE_ENV=production`
+  - `MONGODB_URI=...`
+  - `CORS_ORIGIN=...` (optional; comma-separated list. If unset, all origins are allowed)
 
-`mongod`
+## Frontend
 
-
-## 3. Create the env file
-
-In your text editor create the .env file using the env.example
-  
-  
-## 4. Run the server
-
-Start the server, run:
-
-`npm start`
-
-
-## 5. You are ready to set up the front end!
-
-Navigate to [Nanny-Express-client](https://github.com/edgarcheverier/Nanny-Express-client) and follow the instructions in the README.md to finish the setup and run the application.
+Navigate to [Nanny-Express-client](https://github.com/edgarcheverier/Nanny-Express-client) and follow its README to run the UI.
 
 # Project Contributors
 Edgar Cheverier - [Github](https://github.com/edgarcheverier) - [LinkedIn](https://es.linkedin.com/in/edgar-hugo-cheverier-aguilar-886b3a86)
