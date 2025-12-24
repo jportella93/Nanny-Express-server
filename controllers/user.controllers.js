@@ -1,29 +1,34 @@
 const User = require('../models/user.model');
 
 const putUser = async (ctx) => {
-  const user = await User.findOneAndUpdate({fbId: ctx.request.body.fbId}, {nannies: ctx.request.body.nannies}, {new: true})
+  const { fbId, nannies } = ctx.request.body || {};
+  if (!fbId) ctx.throw(400, '`fbId` is required');
+
+  const user = await User.findOneAndUpdate({ fbId }, { nannies }, { new: true });
+  if (!user) ctx.throw(404, 'User not found');
+
   user.friends = await attachFriends(user.friends);
-  ctx.response.body = user
+  ctx.body = user;
 } 
 
 const postUser = async (ctx) => {
-  let user = await findUser(ctx.request.body.id);
+  const { id, name, friends, nannies } = ctx.request.body || {};
+  if (!id) ctx.throw(400, '`id` is required');
+
+  let user = await findUser(id);
   if (!user) {
     user = await User.create({
-      fbId: ctx.request.body.id,
-      name: ctx.request.body.name,
-      photo: `https://graph.facebook.com/${ctx.request.body.id}/picture?type=normal`,
-      friends: ctx.request.body.friends,
-      nannies: ctx.request.body.nannies,
+      fbId: id,
+      name,
+      photo: `https://graph.facebook.com/${id}/picture?type=normal`,
+      friends,
+      nannies,
     })
-    //HERE
     user.friends = await attachFriends(user.friends);
-    console.log(user.friends);
-    ctx.response.body = user;
+    ctx.body = user;
   } else {
-    //HERE
     user.friends = await attachFriends(user.friends);
-    ctx.response.body = user;
+    ctx.body = user;
   }
 }
 
@@ -34,6 +39,7 @@ const findUser = async (userID) => {
 }
 
 const attachFriends = async (friends) => {
+  if (!Array.isArray(friends)) return [];
   return await Promise.all(friends.map(friendID => {
     return findUser(friendID);
   }))

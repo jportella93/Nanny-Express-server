@@ -1,8 +1,10 @@
-const Koa = require('koa');                   //npm install koa
-const bodyParser = require('koa-bodyparser'); //npm install koa-bodyparser
-const cors = require('@koa/cors');            //npm install cors
-const logger = require('koa-logger');         //npm install koa-logger
-require('dotenv').config();                   //npm install dotenv
+const Koa = require('koa');
+const bodyParser = require('koa-bodyparser');
+const cors = require('@koa/cors');
+const logger = require('koa-logger');
+
+require('dotenv').config({ quiet: true });
+
 require('./databases/db');
 const errorHandler = require('./middlewares/errorHandler');
 const router = require('./routes');
@@ -11,12 +13,27 @@ const app = new Koa();
 
 app
 .use(logger())
-.use(cors())
+.use(cors({
+  origin: (ctx) => {
+    const allowed = (process.env.CORS_ORIGIN || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    // If not configured, allow all origins (demo/portfolio default).
+    if (allowed.length === 0) return '*';
+
+    const requestOrigin = ctx.get('Origin');
+    if (requestOrigin && allowed.includes(requestOrigin)) return requestOrigin;
+    return undefined;
+  },
+}))
 .use(bodyParser())
 .use(errorHandler)
 .use(router.routes())
 .use(router.allowedMethods());
 
-const port = process.env.PORT || 8080;
-const ip = process.env.IP || 'localhost';
-app.listen(8080, () => {console.log(`Nanny-Express-server running on at http://${ip}:${port}`)})
+const port = Number(process.env.PORT) || 8080;
+app.listen(port, () => {
+  console.log(`Nanny-Express-server listening on port ${port}`);
+});
